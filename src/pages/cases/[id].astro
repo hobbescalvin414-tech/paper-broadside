@@ -19,8 +19,8 @@ export function getStaticPaths() {
 const { c } = Astro.props;
 const levelNotes: Record<string, string> = {
   E0: "目前只有公开线索，还缺少能直接核对的原始材料。",
-  E1: "可以查阅原始材料。要了解有没有人重复检查并得到相同结果，请看独立复查记录。",
-  E2: "材料和步骤已公开，你可以照着复查。是否已有其他人得到相同结果，请看独立复查记录。",
+  E1: "你可以查阅原始公告或具体材料。有没有人得到相同结果，另看独立复查记录。",
+  E2: "你可以按给出的步骤复查。是否已有其他人得到相同结果，另看独立复查记录。",
   E3: "不同团队或独立方法得到了相同结果，网站也核查了它们是否使用了共同来源。",
 };
 const files = c.evidence.flatMap(filesFor).map((file) => {

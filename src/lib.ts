@@ -13,15 +13,15 @@ export const levelLabels: Record<string, string> = {
 };
 export const assessmentLabels: Record<string, string> = {
   未评估: "尚未作出判断",
-  初步支持: "初步支持这条发现",
+  初步支持: "已有初步支持",
   存在争议: "现有证据有冲突",
-  依据不足: "支持这条发现的证据不足",
-  已驳回: "反证已推翻这条发现",
+  依据不足: "支持证据不足",
+  已驳回: "已被反证推翻",
 };
 export const statusLabels: Record<string, string> = {
-  未发现公开处理: "暂未查到公开处理记录",
+  未发现公开处理: "未查到公开处理",
   作者回应: "作者已回应",
-  关注声明: "出版方已发关注声明",
+  关注声明: "已发关注声明",
   更正: "论文已更正",
   撤稿: "论文已撤稿",
 };
