@@ -1413,7 +1413,29 @@ test("互动配图保留步骤、说明、图片内容和相对链接", async ()
   assert.throws(() => imageExtension(new TextEncoder().encode("<svg/>")));
 });
 
-import { buildCases, compareCases, independentCount } from "../src/cases.mjs";
+import {
+  buildCases,
+  compareCases,
+  independentCount,
+  otherCasesForPaper,
+} from "../src/cases.mjs";
+test("同篇调查优先比较 DOI，缺少 DOI 时只认完整论文链接，保留案件库顺序", () => {
+  const current = {
+    id: "A",
+    doi: "10.1000/ABC",
+    paperUrl: "https://example.org/P",
+  };
+  const cases = [
+    { id: "B", doi: "10.1000/abc" },
+    current,
+    { ...current, id: "C", doi: "10.1000/other" },
+    { id: "D", paperUrl: current.paperUrl },
+    { id: "E", paperUrl: "https://example.org/p" },
+  ];
+  assert.deepEqual(otherCasesForPaper(cases, current), [cases[0], cases[3]]);
+  assert.deepEqual(otherCasesForPaper([current], cases[3]), [current]);
+  assert.deepEqual(otherCasesForPaper(cases, { id: "F" }), []);
+});
 test("独立复现计数只统计支持立场的去重复现组，并与 E3 校验口径一致", () => {
   assert.equal(
     independentCount([

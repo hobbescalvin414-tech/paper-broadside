@@ -10,6 +10,15 @@ export function compareCases(a, b) {
   return b.updated.localeCompare(a.updated) || b.id.localeCompare(a.id);
 }
 
+export function otherCasesForPaper(cases, current) {
+  const doi = current.doi?.toLowerCase();
+  return cases.filter((c) => {
+    if (c.id === current.id) return false;
+    if (doi && c.doi) return doi === c.doi.toLowerCase();
+    return Boolean(current.paperUrl) && current.paperUrl === c.paperUrl;
+  });
+}
+
 export function buildCases(data, explain = () => undefined) {
   return data.cases
     .map((c) => {
