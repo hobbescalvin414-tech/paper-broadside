@@ -8,7 +8,6 @@ const {
   task,
   observation,
   impact,
-  context,
   limit,
   sources,
   demo: kind,
@@ -35,28 +34,14 @@ const demo = cards[kind];
         {task}
       </p>
     )}
-    {(observation ?? summary) && (
-      <p>
-        <strong>
-          {c.scope === "泛 AI"
-            ? impact
-              ? "核查观察"
-              : "核查摘要"
-            : "公告内容"}
-        </strong>
-        {observation ?? summary}
-      </p>
-    )}
+    <p>
+      <strong>{observation ? "核查观察" : "公告内容"}</strong>
+      {observation ?? summary}
+    </p>
     {impact && (
       <p>
         <strong>可能影响</strong>
         {impact}
-      </p>
-    )}
-    {context && (
-      <p class="hint">
-        <strong>解读提示</strong>
-        {context}
       </p>
     )}
   </div>
@@ -122,10 +107,6 @@ const demo = cards[kind];
     color: var(--sea);
     font-size: 14px;
     padding: 7px 12px;
-  }
-  .hint {
-    font-size: 16px;
-    color: var(--muted);
   }
   .brief strong,
   .pending strong {

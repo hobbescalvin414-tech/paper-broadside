@@ -32,7 +32,7 @@ const rebuttal = c.evidence.some((e) => e.position === "反证");
   data-doi={c.doi?.toLowerCase()}
 >
   <div class="byline">
-    <small>{compact ? c.explanation.topic || c.category : c.title}</small>
+    <small>{compact ? c.category : c.title}</small>
     <time datetime={added ? c.created : c.updated}>
       {added ? "登记 " : "更新 "}
       {added ? c.created : c.updated}
@@ -41,9 +41,11 @@ const rebuttal = c.evidence.some((e) => e.position === "反证");
   <h3>
     <a href={link(c.id)}>{c.explanation.headline}</a>
   </h3>
-  {(c.explanation.observation ?? c.explanation.summary) && (
-    <p>{c.explanation.observation ?? c.explanation.summary}</p>
-  )}
+  <p>
+    {compact
+      ? (c.explanation.observation ?? c.explanation.summary)
+      : c.explanation.summary}
+  </p>
   {!compact && (
     <div class="links">
       <a href={link(c.id)}>{c.id}</a>

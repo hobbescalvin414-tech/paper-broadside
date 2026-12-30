@@ -146,7 +146,7 @@ import AttachmentReader from "./AttachmentReader.astro";
 <script>
   import { figureInput } from "./figure-input";
   import { figureSection } from "./figures.mjs";
-  import { splitBrief } from "./reading.mjs";
+  import { submissionBrief, validateBrief } from "./reading.mjs";
   import { parseSubmission } from "./submission.mjs";
   import { manifest, markdown, pack } from "./bundle.mjs";
   const proof = document.querySelector<HTMLInputElement>("#proof")!;
@@ -212,7 +212,7 @@ import AttachmentReader from "./AttachmentReader.astro";
       const photos = figures();
       const entry = parseSubmission(body);
       const preview = document.querySelector("#briefPreview")!;
-      const brief = splitBrief(entry.一分钟读懂);
+      const brief = submissionBrief(entry);
       preview.replaceChildren();
       const parts = brief
         ? [
@@ -233,10 +233,18 @@ import AttachmentReader from "./AttachmentReader.astro";
         preview.append(p);
       }
       const tips = [];
-      if (/[?？]/.test(entry.一句话标题)) tips.push("把问句改成带条件的发现。");
+      if (brief) {
+        try {
+          validateBrief(brief);
+        } catch (error) {
+          tips.push((error as Error).message);
+        }
+      }
+      if (!brief && /[?？]/.test(entry.一句话标题))
+        tips.push("把问句改成带条件的发现。");
       if (!brief)
         tips.push(
-          "可在导读里依次用「研究任务：」「核查观察：」「可能影响：」分段。旧格式仍可提交。",
+          "请在导读里依次用「研究任务：」「核查观察：」「可能影响：」分段。旧稿可以预览，正式登记前需补齐三个字段。",
         );
       if (/\b[A-Z]{2,}\b/.test(entry.一句话标题 + " " + entry.一分钟读懂))
         tips.push("检查缩写首次出现时是否有中文解释。");

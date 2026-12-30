@@ -18,7 +18,6 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
   const snapshot = snapshots.get(file.url);
   return {
     ...file,
-    previewRevision: snapshot?.previewRevision,
     label: file.label.replaceAll(" · ", "　"),
     snapshot: snapshot && base + "attachments/" + snapshot.key + ".json",
   };
@@ -42,11 +41,7 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
     .filter((e) => readers[e.id])
     .map((e) => (
       <div
-        class:list={{
-          primary:
-            e.id === c.explanation.sources[0].id &&
-            readers[e.id].一分钟读懂 === c.explanation.summary,
-        }}
+        class:list={{ primary: e.id === c.explanation.sources[0].id }}
         data-evidence-card
         id={"reader-" + e.id}
       >
@@ -54,7 +49,13 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
           attribution={evidenceLabel(e) + "　" + e.id}
           entry={{
             ...readers[e.id],
-
+            ...(e.id === c.explanation.sources[0].id && c.explanation.task
+              ? {
+                  一句话标题: c.explanation.headline,
+                  一分钟读懂: c.explanation.summary,
+                  证据边界: c.explanation.limit,
+                }
+              : {}),
             images: readers[e.id].images.map(({ stage, caption, name }) => ({
               stage,
               caption,

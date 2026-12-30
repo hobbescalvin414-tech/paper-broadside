@@ -1266,7 +1266,11 @@ test("导读和来源跟随指定 EVID，与支持、反证和回应的排列无
     source: "https://example.org/b",
   };
   const entries = {
-    A: { 一句话标题: "甲", 一分钟读懂: "观察甲", 证据边界: "范围甲" },
+    A: {
+      一句话标题: "甲",
+      一分钟读懂: "研究任务：任务甲\n核查观察：观察甲\n可能影响：影响甲",
+      证据边界: "范围甲",
+    },
     B: { 一句话标题: "乙" },
   };
   const guide = { evidenceId: "A", relatedIds: ["B"] };
@@ -1276,7 +1280,8 @@ test("导读和来源跟随指定 EVID，与支持、反证和回应的排列无
   ]) {
     const result = resolveGuide(c, es, guide, entries);
     assert.equal(result.headline, "甲");
-    assert.equal(result.summary, "观察甲");
+    assert.equal(result.observation, "观察甲");
+    assert.equal(result.summary, "任务甲\n观察甲\n影响甲");
     assert.deepEqual(result.sources, [
       { id: "A", label: "支持", url: a.source },
       { id: "B", label: "反证（作者回应）", url: b.source },
@@ -1381,33 +1386,63 @@ test("arXiv 链接、版本号和 DOI 归一化", () => {
   assert.equal(normalizeQuery("  "), "");
 });
 
-import { readingGuide, splitBrief } from "../src/reading.mjs";
-test("导读按投稿分段，保留旧稿条件与结论", () => {
-  const summary =
-    "研究任务：按指令操作。\n核查观察：复算两次。可能影响：权重会改变均值。";
-  const record = { scope: "泛 AI" };
-  const guide = { headline: "按指令操作的计分", summary, limit: "只做模拟" };
-  assert.deepEqual(splitBrief(summary), {
-    task: "按指令操作。",
-    observation: "复算两次。",
-    impact: "权重会改变均值。",
-  });
-  assert.equal(readingGuide(guide, record).headline, guide.headline);
-  assert.equal(splitBrief("研究任务：一项。可能影响：两项。"), null);
-  for (const c of data.cases) {
-    const source = explain(
+import { submissionBrief, validateBrief } from "../src/reading.mjs";
+test("新稿与人工整理的导读共用校验和输出，旧稿缺项时不推测标题或背景", () => {
+  const entry = {
+    一句话标题: "两次复算结果相同",
+    一分钟读懂:
+      "研究任务：比较输入。\n核查观察：两次相同。可能影响：需另测边界。",
+    证据边界: "只做模拟。",
+  };
+  const fields = {
+    headline: entry.一句话标题,
+    task: "比较输入。",
+    observation: "两次相同。",
+    impact: "需另测边界。",
+    limit: entry.证据边界,
+  };
+  const resolve = (extra, source = entry) =>
+    resolveGuide(
+      { id: "C" },
+      [
+        {
+          id: "E",
+          caseId: "C",
+          position: "支持",
+          source: "https://example.org/",
+        },
+      ],
+      { evidenceId: "E", ...extra },
+      { E: source },
+    );
+  assert.deepEqual(submissionBrief(entry), fields);
+  assert.deepEqual(resolve({}), resolve(fields));
+  assert.throws(
+    () =>
+      resolve(
+        {},
+        {
+          ...entry,
+          一分钟读懂: "这里是足够长的摘要首句，不能用作标题。然后介绍任务。",
+        },
+      ),
+    /导读缺少/,
+  );
+  for (const key of Object.keys(fields))
+    assert.throws(() => resolve({ ...fields, [key]: " " }), /导读缺少/);
+  for (const headline of ["发现了什么？", fields.task, "长".repeat(51)])
+    assert.throws(() => validateBrief({ ...fields, headline }));
+  assert.throws(() => resolve({ ...fields, impact: "长".repeat(241) }), /240/);
+  assert.throws(() => resolve({ ...fields, limit: "长".repeat(181) }), /180/);
+});
+test("所有泛 AI 调查均有完整导读，标题独立于任务和摘要", () => {
+  for (const c of data.cases.filter((c) => c.scope === "泛 AI")) {
+    const guide = explain(
       c,
       data.evidence.filter((e) => e.caseId === c.id),
     );
-    const result = readingGuide(source, c);
-    assert.doesNotMatch(result.headline, /[？?]$/);
-    assert.deepEqual(result.sources, source.sources);
-    assert.equal(result.limit, source.limit);
-    assert.equal(result.summary, source.summary);
-    if (result.observation !== undefined && !result.impact)
-      assert.ok(
-        result.observation === source.summary ||
-          result.headline + "。" + result.observation === source.summary,
-      );
+    const validated = validateBrief(guide);
+    assert.equal(guide.summary, validated.summary, c.id);
+    assert.notEqual(guide.headline, guide.summary.split("。")[0], c.id);
   }
 });

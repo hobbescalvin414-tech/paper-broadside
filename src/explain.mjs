@@ -1,3 +1,4 @@
+import { submissionBrief, validateBrief } from "./reading.mjs";
 import { readers } from "../scripts/readers.mjs";
 import guides from "../data/explanations.json" with { type: "json" };
 import archives from "../data/archive-topics.json" with { type: "json" };
@@ -25,7 +26,7 @@ export function explain(c, evidence) {
 
 export function resolveGuide(c, evidence, guide, entries, archive = false) {
   if (!guide?.evidenceId) throw Error(c.id + " 导读缺少 evidenceId");
-  const { evidenceId, relatedIds = [], demo } = guide;
+  const { evidenceId, relatedIds = [], demo, ...fields } = guide;
   const ids = [evidenceId, ...relatedIds];
   if (new Set(ids).size !== ids.length) throw Error(c.id + " 导读证据重复");
   const refs = ids.map((id) => {
@@ -59,15 +60,15 @@ export function resolveGuide(c, evidence, guide, entries, archive = false) {
           : "具体争议范围请对照公告和论文原文。"),
     };
   }
-  if (guide.headline || guide.summary || guide.limit)
-    return { ...guide, sources };
-  const lead = entries[evidenceId];
-  if (!lead) throw Error(c.id + " 缺少主证据对应的读者卡 " + evidenceId);
-  return {
-    sources,
-    demo,
-    headline: lead.一句话标题,
-    summary: lead.一分钟读懂,
-    limit: lead.证据边界,
-  };
+  let brief = fields;
+  if (!Object.keys(fields).length) {
+    if (!entries[evidenceId])
+      throw Error(c.id + " 缺少主证据对应的读者卡 " + evidenceId);
+    brief = submissionBrief(entries[evidenceId]);
+  }
+  try {
+    return { ...validateBrief(brief), sources, demo };
+  } catch (error) {
+    throw Error(c.id + " " + evidenceId + " " + error.message);
+  }
 }
