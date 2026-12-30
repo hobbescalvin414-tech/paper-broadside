@@ -6,28 +6,91 @@ import { Content } from "../../METHODOLOGY.md";
 ---
 
 <Layout title="方法">
-  <article class="doc">
-    <img
-      class="guideIcon"
-      src={base + "scientist.webp"}
-      alt=""
-      width="64"
-      height="64"
-    />
-    <p>
-      <a href="#ideas">从题目泄漏到具身评测，查看论文核查 SOP ↓</a>
-    </p>
-    <Content />
-    <section id="ideas">
+  <div class="manual">
+    <aside>
+      <strong>本页目录</strong>
+      <div id="topics"></div>
+    </aside>
+    <article class="doc">
       <img
-        class="review"
-        width="270"
-        height="180"
-        loading="lazy"
-        src={base + "review.webp"}
-        alt="两只企鹅一起核查图表和原文"
+        class="guideIcon"
+        src={base + "scientist.webp"}
+        alt=""
+        width="64"
+        height="64"
       />
-      <Ideas />
-    </section>
-  </article>
+      <p>
+        <a href="#ideas">从题目泄漏到具身评测，查看论文核查 SOP ↓</a>
+      </p>
+      <Content />
+      <section id="ideas">
+        <img
+          class="review"
+          width="270"
+          height="180"
+          loading="lazy"
+          src={base + "review.webp"}
+          alt="两只企鹅一起核查图表和原文"
+        />
+        <Ideas />
+      </section>
+    </article>
+  </div>
 </Layout>
+<script>
+  const headings = [
+    "数学推导与代码实现",
+    "准确率、成功率与汇总表复算",
+    "数据划分与答案泄漏",
+    "领先幅度与消融实验的稳健性",
+    "图像、曲线和日志的实验来源",
+    "评测设置对大模型裁判和智能体胜率的影响",
+    "机器人与强化学习的成功判定",
+  ];
+  document.querySelectorAll<HTMLElement>("#ideas h3").forEach((el) => {
+    const n = Number(el.textContent.match(/^(\d+)\./)?.[1]);
+    if (headings[n - 1] && el.textContent.endsWith("？"))
+      el.textContent = n + ". " + headings[n - 1];
+  });
+  const topics = document.querySelector("#topics")!;
+  document
+    .querySelectorAll<HTMLElement>(".manual article :is(h1,h2)")
+    .forEach((el, i) => {
+      if (el.textContent.trim() === "一道题有多少种泄漏路径？")
+        el.textContent = "评测题泄漏的常见路径";
+      el.id ||= "section-" + i;
+      const a = document.createElement("a");
+      a.href = "#" + el.id;
+      a.textContent = el.textContent;
+      topics.append(a);
+    });
+</script>
+<style>
+  .manual {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 4%;
+  }
+  aside {
+    position: sticky;
+    top: 20px;
+    align-self: start;
+    max-height: 90vh;
+    overflow: auto;
+  }
+  #topics :global(a) {
+    display: block;
+    font-size: 14px;
+    padding: 5px 0;
+  }
+  @media (max-width: 800px) {
+    .manual {
+      display: block;
+    }
+    aside {
+      position: static;
+      max-height: 160px;
+      margin-bottom: 18px;
+    }
+  }
+</style>

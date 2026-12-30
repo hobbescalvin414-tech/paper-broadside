@@ -15,10 +15,22 @@ import { repo, base } from "../lib";
       src={base + "review.webp"}
       alt="两只企鹅一起核查图表和原文"
     />
-    <Governance />
-    <License />
+    <p>
+      岸舰导弹是开放的 AI
+      论文证据库。每条记录围绕具体的论文说法，收录可核查的材料、反证和作者回应。
+    </p>
+    <p>
+      <a href="#governance">项目治理</a> <a href="#license">数据许可</a>{" "}
+      <a href="#privacy">访问统计</a>
+    </p>
+    <section id="governance">
+      <Governance />
+    </section>
+    <section id="license">
+      <License />
+    </section>
     <a href={repo + "/blob/main/LICENSE"}>MITNC-1.0 全文 ↗</a>
-    <h2>
+    <h2 id="privacy">
       <Icon name="chart" />
       浏览量统计
     </h2>

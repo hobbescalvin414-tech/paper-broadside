@@ -177,7 +177,7 @@ export function initReader(root: HTMLElement) {
       ? text.replace(/\n$/, "").split("\n").length + " 行"
       : "空文件";
     const language = syntax?.languageName(ext);
-    if (language) info = language + " · " + info;
+    if (language) info = language + "　" + info;
     if (/^(md|markdown)$/.test(ext)) {
       const html = await renderMarkdown(text);
       if (signal.aborted) return;
@@ -187,8 +187,8 @@ export function initReader(root: HTMLElement) {
       if (signal.aborted) return;
       if (rows?.length) {
         preview = tableView(rows);
-        info = rows.length - 1 + " 行数据 · " + rows[0].length + " 列";
-      } else info += " · 以原文显示";
+        info = rows.length - 1 + " 行数据　" + rows[0].length + " 列";
+      } else info += "　以原文显示";
     } else if (ext === "json") {
       try {
         preview = sourceView(
@@ -197,7 +197,7 @@ export function initReader(root: HTMLElement) {
           syntax,
         );
       } catch {
-        info += " · 以原文显示";
+        info += "　以原文显示";
       }
     }
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
@@ -205,7 +205,7 @@ export function initReader(root: HTMLElement) {
     download.href = objectURL;
     download.download = file.name;
     download.hidden = !!file.local;
-    foot.textContent += " · " + sizeLabel(blob.size) + " · " + info;
+    foot.textContent += "　" + sizeLabel(blob.size) + "　" + info;
     show(preview || original());
     if (preview) {
       raw.hidden = false;
@@ -266,7 +266,7 @@ export function initReader(root: HTMLElement) {
     foot.textContent = file.local
       ? "本地文件"
       : file.snapshot
-        ? "登记版本 · " + file.url!.split("/blob/")[1].slice(0, 8)
+        ? "登记版本　" + file.url!.split("/blob/")[1].slice(0, 8)
         : new URL(file.url!).hostname;
     if (file.kind === "link") {
       message(
@@ -274,7 +274,7 @@ export function initReader(root: HTMLElement) {
           ? "此格式暂不支持预览，仍会随投稿包一起下载。"
           : "此附件为外部链接，请打开原件查看。",
       );
-      if (file.local) foot.textContent += " · " + sizeLabel(file.local.size);
+      if (file.local) foot.textContent += "　" + sizeLabel(file.local.size);
       return;
     }
     if (file.kind === "text") {
@@ -299,13 +299,13 @@ export function initReader(root: HTMLElement) {
           pdf ? "application/pdf" : "image/" + file.ext,
         ),
       );
-      foot.textContent += " · " + sizeLabel(file.local.size);
+      foot.textContent += "　" + sizeLabel(file.local.size);
     }
     const media = pdf
       ? document.createElement("iframe")
       : document.createElement("img");
     if (media instanceof HTMLImageElement) media.alt = file.label;
-    else if (!file.local) foot.textContent += " · 未显示时请打开原件";
+    else if (!file.local) foot.textContent += "　未显示时请打开原件";
     media.title = file.label;
     media.referrerPolicy = "no-referrer";
     media.onerror = () => {

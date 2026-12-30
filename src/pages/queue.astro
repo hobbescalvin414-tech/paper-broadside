@@ -4,10 +4,9 @@ import { tasks, cases, base, repo } from "../lib";
 ---
 
 <Layout title="调查任务">
-  <code>02 / COMMUNITY REVIEW</code>
   <h1 class="mascot">
     <img src={base + "lookout.webp"} width="72" height="67" alt="" />
-    开放调查 · {tasks.length}
+    调查任务
   </h1>
   <p>
     先在 <a href={repo + "/issues"}>Issues</a>{" "}
@@ -15,17 +14,68 @@ import { tasks, cases, base, repo } from "../lib";
     提交材料，维护者合并解决记录后移出队列。
     <a href={base + "tasks.json"}>下载任务 ↓</a>
   </p>
-  <div class="taskGrid grid md:grid-cols-2 gap-4 mt-6">
+  <input
+    type="search"
+    id="taskSearch"
+    aria-label="搜索任务"
+    placeholder="输入论文、任务关键词或案件编号"
+  />
+  <span id="taskCount" role="status">
+    共 {tasks.length} 项
+  </span>
+  <div class="taskGrid mt-6">
     {tasks.map((t) => (
-      <article>
+      <article data-paper={cases.find((c) => c.id === t.caseId).title}>
         <code>{t.caseId}</code>
-        <h3>{cases.find((c) => c.id === t.caseId).claim}</h3>
+        <h3>
+          <a href={t.url}>
+            {cases.find((c) => c.id === t.caseId).explanation.headline}
+          </a>
+        </h3>
         <p>{t.task}</p>
         <div class="taskActions">
-          <a href={t.url}>查看案件</a>
+          <a href={t.url}>查看材料</a>
           <a href={t.claim}>认领任务 ↗</a>
         </div>
       </article>
     ))}
   </div>
 </Layout>
+
+<script>
+  const search = document.querySelector<HTMLInputElement>("#taskSearch")!;
+  search.oninput = () => {
+    let n = 0;
+    const query = search.value.trim().toLowerCase();
+    document
+      .querySelectorAll<HTMLElement>(".taskGrid article")
+      .forEach((row) => {
+        row.hidden = !(row.dataset.paper + " " + row.textContent)
+          .toLowerCase()
+          .includes(query);
+        if (!row.hidden) n++;
+      });
+    document.querySelector("#taskCount")!.textContent = n
+      ? "共 " + n + " 项"
+      : "没有匹配的任务";
+  };
+</script>
+<style>
+  input {
+    width: min(100%, 540px);
+    margin: 16px 0 0;
+  }
+  input {
+    display: block;
+  }
+  article {
+    padding: 18px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: none;
+  }
+  h3 a {
+    color: var(--ink);
+  }
+</style>

@@ -43,7 +43,7 @@ function Checklist({ value }) {
         <div key={i}>
           第{i ? "二" : "一"}轮{" "}
           {Array.from({ length: count }, (_, j) => (
-            <b key={j}>{!i || j < value ? "✓" : "·"}</b>
+            <b key={j}>{!i || j < value ? "✓" : "–"}</b>
           ))}
         </div>
       ))}
@@ -140,7 +140,11 @@ const { registry } = defineRegistry(catalog, {
     Compare: ({ props }) => (
       <output htmlFor="control">
         {formulas[props.formula](props.value).map((line, i) =>
-          i === 2 ? <small key={i}>{line}</small> : <b key={i}>{line}</b>,
+          i === 2 ? (
+            <small key={i}>{line}</small>
+          ) : (
+            <b key={i}>{line.replace(" · ", "　")}</b>
+          ),
         )}
       </output>
     ),

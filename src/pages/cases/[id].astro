@@ -36,9 +36,12 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
     .map((e) => (
       <div data-evidence-card id={"reader-" + e.id}>
         <EvidenceCard
-          attribution={evidenceLabel(e) + " · " + e.id}
+          attribution={evidenceLabel(e).replace(" · ", "，") + "　" + e.id}
           entry={{
             ...readers[e.id],
+            ...(e.id === c.explanation.sources[0].id
+              ? { 一句话标题: c.explanation.headline }
+              : {}),
             images: readers[e.id].images.map(({ stage, caption, name }) => ({
               stage,
               caption,
@@ -54,7 +57,7 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
   {c.explanation && <p>{c.claim}</p>}
   <article>
     <h3>{c.title}</h3>
-    {c.journal} · {c.published}{" "}
+    {c.journal} {c.published}{" "}
     <a href={c.paperUrl ?? "https://doi.org/" + c.doi}>
       {c.doi ? "DOI " + c.doi : "论文原文"} ↗
     </a>{" "}
@@ -65,7 +68,15 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
     )}
     <div class="grid grid-cols-2 md:grid-cols-4 gap-5 mt-6">
       {[
-        ["证据成熟度", c.level],
+        [
+          "证据成熟度",
+          ({ E0: "待核查", E1: "有材料", E2: "可复现", E3: "独立印证" }[
+            c.level
+          ] ?? "") +
+            " (" +
+            c.level +
+            ")",
+        ],
         [
           "目前的判断",
           c.assessment === "未评估" ? "尚无最终判断" : c.assessment,
@@ -80,8 +91,8 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
       ))}
     </div>
     <small class="caseMeta">
-      登记 {c.created} · 更新 {c.updated}{" "}
-      <a href={base + "methodology/"}>如何解读？</a>
+      登记 {c.created}　更新 {c.updated}{" "}
+      <a href={base + "methodology/"}>查看评估规则</a>
       　出版处理不代表对研究者的定性。
     </small>
   </article>
@@ -90,13 +101,14 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
       <Icon name="book" />
       证据与来源
     </h2>
-    <p>
+    <p class="flex flex-wrap gap-4">
+      <a href={base + "contribute/?case=" + c.id + "&type=反证"}>提交反证</a>
       <a href={base + "contribute/?case=" + c.id + "&type=评估挑战"}>
-        我认为这里有误 →
+        申请复评 →
       </a>
     </p>
   </div>
-  <div class="ledger grid lg:grid-cols-3 gap-3">
+  <div class="ledger grid gap-3">
     {positions.map((p) => (
       <section>
         <h3>
@@ -105,7 +117,7 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
             : p === "反证"
               ? "可能推翻它的材料"
               : "背景与回应"}{" "}
-          · {c.evidence.filter((e) => e.position === p).length}
+          　{c.evidence.filter((e) => e.position === p).length}
         </h3>
         {!c.evidence.some((e) => e.position === p) && (
           <p class="muted ledgerEmpty">暂未登记</p>
@@ -117,12 +129,12 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
               <code>{e.id}</code>
               <p>{e.description}</p>
               <span class="badge">
-                {e.imported ? "外部导入 · " : ""}
+                {e.imported ? "外部导入　" : ""}
                 {e.review}
               </span>
               {e.response && " 作者回应"}
               <p class="muted">
-                {e.date} · {e.contributor}
+                {e.date}　{e.contributor}
               </p>
               {e.model && <p class="muted">使用的模型：{e.model}</p>}
               <a href={e.source}>{e.credit} ↗</a>
@@ -141,7 +153,7 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
                   >
                     <path d="m21 11-9 9a6 6 0 0 1-8.5-8.5L13 2a4 4 0 0 1 5.7 5.7l-9.5 9.5a2 2 0 0 1-2.8-2.8L15 6" />
                   </svg>
-                  阅读附件 · {files.filter((f) => f.evidence === e.id).length}
+                  阅读附件　{files.filter((f) => f.evidence === e.id).length}
                   <span aria-hidden="true">↓</span>
                 </a>
               )}
@@ -149,7 +161,7 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
                 <summary class="cursor-pointer">方法、来源关系与授权</summary>
                 <p>{e.method}</p>
                 <p>
-                  {e.independence} · {e.group}
+                  {e.independence}　{e.group}
                 </p>
                 {e.parents.map((id) => (
                   <a href={"#" + id}>{id} </a>
@@ -159,8 +171,8 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
                 {e.code && <a href={e.code}>检测代码 ↗</a>}
                 {e.detector && (
                   <p>
-                    {e.detector.model} {e.detector.version} · {e.detector.score}{" "}
-                    · {e.detector.meaning} · 校准情况 {e.detector.calibration}
+                    {e.detector.model} {e.detector.version}　{e.detector.score}{" "}
+                    　{e.detector.meaning}　校准情况 {e.detector.calibration}
                     。分数不能解释为造假概率。
                   </p>
                 )}
@@ -183,7 +195,7 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
   <section id="questions">
     <h2>
       <Icon name="microscope" />
-      还有什么没弄清楚？
+      后续调查
     </h2>
     {!c.questions.length && "暂无登记任务"}
     <div class="questionList">
@@ -191,7 +203,7 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
         <article>
           <span>{q.text}</span>
           {q.resolved ? (
-            <span>已解决 · {q.answer}</span>
+            <span>已解决　{q.answer}</span>
           ) : (
             <a
               href={

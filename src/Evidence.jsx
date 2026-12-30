@@ -40,7 +40,7 @@ function Evidence({ props, bindings }) {
   const [ok, setOk] = useState(false);
   return (
     <section className="proofCard">
-      <small>{props.attribution || "可分享的证据"} · 自己核对一次</small>
+      <small>{props.attribution || "可分享的证据"}　自己核对一次</small>
       <h3>{props.一句话标题}</h3>
       <p>{props.一分钟读懂}</p>
       <div className="flex flex-wrap gap-2">
@@ -69,12 +69,12 @@ function Evidence({ props, bindings }) {
                 href={img.src}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={"打开原图 · " + img.caption}
+                aria-label={"打开原图　" + img.caption}
               >
                 <img src={img.src} alt={img.caption} loading="lazy" />
               </a>
               <figcaption>
-                {img.caption} ·{" "}
+                {img.caption}　
                 <a href={img.src} target="_blank" rel="noopener noreferrer">
                   查看原图 ↗
                 </a>
@@ -83,7 +83,7 @@ function Evidence({ props, bindings }) {
           ))}
       </div>
       <p>
-        <b>能说明什么？</b> {props.证据边界}
+        <b>证据范围</b> {props.证据边界}
       </p>
       <small>{props.来源定位}</small>
       <button
@@ -95,12 +95,12 @@ function Evidence({ props, bindings }) {
             props.一句话标题,
             props.一分钟读懂,
             ...[...labels, "证据边界", "来源定位"].map(
-              (k) => k + " · " + props[k],
+              (k) => k + "　" + props[k],
             ),
             ...props.images.map(
               (img) =>
                 img.stage +
-                " · " +
+                "　" +
                 img.caption +
                 (anchor ? " " + new URL(img.src, location.href).href : ""),
             ),

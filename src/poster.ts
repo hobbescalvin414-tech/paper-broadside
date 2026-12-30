@@ -35,16 +35,11 @@ export function savePoster(card: HTMLElement, url: URL) {
       ctx.fillText(line, 64, y);
       y += size * 1.48 + 26;
     }
-    block(
-      "岸舰导弹    /    Paper Broadside    ·    " + id,
-      29,
-      true,
-      "#505b3f",
-    );
+    block("岸舰导弹    /    Paper Broadside   　   " + id, 29, true, "#505b3f");
     block(text("h1"), 56, true);
     block(text("p"), 36);
     if (card.dataset.demo) {
-      block(text("label") + "  ·  " + text("[data-note]"), 30);
+      block(text("label") + " 　 " + text("[data-note]"), 30);
       block(
         Array.from(
           card.querySelectorAll("output b"),

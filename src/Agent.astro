@@ -9,12 +9,12 @@ import prompt from "./prompt.txt?raw";
     <img src={base + "coder.webp"} width="76" height="68" alt="" />
     <div>
       <div class="tag">AI REVIEW</div>
-      <h3>有多余 Token？来这儿烧烧，行善积德</h3>
+      <h3>用 AI 辅助核查论文</h3>
       <small>查原文、找反例、写草稿。你核对后再公开。</small>
     </div>
   </div>
   <button type="button" id="copy" aria-live="polite">
-    自由选题 · 复制　⧉
+    复制核查指令
   </button>
   <details>
     <summary>查看完整指令</summary>
@@ -35,7 +35,7 @@ import prompt from "./prompt.txt?raw";
       copy.textContent = "已复制 ✓";
       window.clearTimeout(timer);
       timer = window.setTimeout(
-        () => (copy.textContent = "自由选题 · 复制　⧉"),
+        () => (copy.textContent = "复制核查指令"),
         2400,
       );
     } catch {

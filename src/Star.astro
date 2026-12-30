@@ -24,7 +24,7 @@ const compact = placement === "header";
         <h2>
           {placement === "home"
             ? "论文要经得起质疑，企鹅也需要一点鼓励。"
-            : "证据看完了，送企鹅一颗星？"}
+            : "支持岸舰导弹"}
         </h2>
         <p>
           {placement === "home"
@@ -111,7 +111,7 @@ const compact = placement === "header";
       const time = new Date().toLocaleTimeString();
       document.querySelectorAll<HTMLElement>("[data-stars]").forEach((el) => {
         el.textContent = count.toLocaleString("en-US");
-        el.title = source + " · " + time + " 获取";
+        el.title = source + "　" + time + " 获取";
         el.hidden = false;
       });
     } catch {

@@ -18,21 +18,21 @@ const url = new URL(Astro.url.pathname, Astro.site).href;
 const root = new URL(base, Astro.site).href;
 const name =
   (c
-    ? (c.explanation?.headline ?? c.claim) + " · " + c.id
+    ? (c.explanation?.headline ?? c.claim) + "　" + c.id
     : title === "科研证据登记库"
-      ? "岸舰导弹 · AI 论文证据库"
+      ? "岸舰导弹　AI 论文证据库"
       : title) + " | Paper Broadside";
 const description = c
   ? c.explanation
     ? c.explanation.summary + " " + c.explanation.limit
     : c.title +
-      " · " +
+      "　" +
       c.category +
-      " · " +
+      "　" +
       c.level +
-      " · 主张" +
+      "　主张" +
       c.assessment +
-      " · 出版状态" +
+      "　出版状态" +
       c.status +
       "。查阅证据、回应及来源。"
   : descriptions[title];

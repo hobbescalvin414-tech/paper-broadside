@@ -4,11 +4,12 @@ import legacy from "./legacy-readers.json" with { type: "json" };
 import sources from "../data/reader-sources.json" with { type: "json" };
 import { data } from "./check.mjs";
 import { parseFigures, imageExtension } from "../src/figures.mjs";
-import { dirname, join } from "node:path";
+import { dirname, join, sep } from "node:path";
 export const publishedFigures = new Map();
 const entries = new Map();
 const root = "submissions/";
-for (const name of readdirSync(root, { recursive: true })) {
+for (const pathName of readdirSync(root, { recursive: true })) {
+  const name = pathName.split(sep).join("/");
   const file = root + name;
   const stat = lstatSync(file);
   if (stat.isSymbolicLink()) throw Error("投稿不能使用符号链接 " + file);

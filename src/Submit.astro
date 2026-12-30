@@ -13,8 +13,13 @@ import AttachmentReader from "./AttachmentReader.astro";
     height="73"
     alt=""
   />
-  <div class="tag">投稿工作台</div>
-  <h1>提交一条可复查的记录</h1>
+
+  <h1>提交证据</h1>
+  <div class="flex flex-wrap gap-5">
+    <a href="#entry">填写投稿</a>
+    <a href="#agent">复制 AI 指令</a>
+    <a href="#fix">纠错或申诉</a>
+  </div>
   <p>本页生成草稿，预览后到 GitHub 创建 PR。请勿填写私人资料。</p>
   <p>
     新投稿的原创代码和文档采用
@@ -33,13 +38,14 @@ import AttachmentReader from "./AttachmentReader.astro";
       </select>
     </label>
     <label>
-      关联编号或论文链接
+      案件编号或论文链接
       <input required name="ref" placeholder="PIR、DOI、arXiv 或公开链接" />
     </label>
     <p class="md:col-span-2">
       每篇新稿都要让读者能亲手核对。填写以下必填项后，页面会生成可切换的 GenUI
       互动证据卡。先试着核对，再检查分享文案是否保留了局限和来源。
     </p>
+    <h2 class="md:col-span-2">撰写核查报告</h2>
     {fields.map(([key, max, hint]) => (
       <label class="md:col-span-2">
         {key} {max ? "（最多 " + max + " 字）" : ""}
@@ -58,7 +64,7 @@ import AttachmentReader from "./AttachmentReader.astro";
       class="md:col-span-2"
       aria-label="粘贴互动配图"
     >
-      <strong>GenUI 互动配图</strong>
+      <strong>互动配图</strong>
       <p>
         点击此处粘贴截图（⌘V /
         Ctrl+V），也可拖入或选择多张图片。在步骤文本框中粘贴会自动关联该步。
@@ -147,7 +153,7 @@ import AttachmentReader from "./AttachmentReader.astro";
     e.preventDefault();
     const values = new FormData(f);
     const body = [
-      "# " + sel.value + " · " + values.get("ref"),
+      "# " + sel.value + "　" + values.get("ref"),
       ...[...values]
         .slice(2)
         .filter(([, v]) => String(v).trim())

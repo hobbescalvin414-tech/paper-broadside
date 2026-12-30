@@ -1231,7 +1231,7 @@ test("投稿模板由网页、手写稿和互动证据卡共用", () => {
 
 test("八段模板保留注释填写后，标题和证据卡只含示例正文", () => {
   const example = parseSubmission(readDraft("docs/READER-EXAMPLE.md", "utf8"));
-  let filled = readDraft("submissions/TEMPLATE.md", "utf8");
+  let filled = readDraft("submissions/TEMPLATE.md", "utf8").replaceAll("\r\n", "\n");
   for (const [key] of fields) {
     const heading = "## " + key + "\n";
     filled = filled.replace(heading, () => heading + "\n" + example[key] + "\n");
@@ -1345,4 +1345,26 @@ test("互动配图保留步骤、说明、图片内容和相对链接", async ()
   ])
     assert.throws(() => parseFigures(md.replace(photos[0].path, path)));
   assert.throws(() => imageExtension(new TextEncoder().encode("<svg/>")));
+});
+
+import { normalizeQuery, searchText } from "../src/search.mjs";
+
+test("案件全文检索只索引内容，保留嵌套证据和数值", () => {
+  const text = searchText({ assessment: "未评估", evidence: [{ title: "ALFRED", count: 0 }] });
+  assert(!text.includes("assessment"));
+  assert(text.includes("未评估") && text.includes("alfred") && text.includes("0"));
+});
+
+test("arXiv 链接、版本号和 DOI 归一化", () => {
+  for (const query of [
+    "https://arxiv.org/pdf/1912.01734",
+    "https://arxiv.org/pdf/1912.01734v2.pdf?download=1",
+    "https://arxiv.org/abs/1912.01734#main",
+    "arXiv:1912.01734v2",
+    "1912.01734v2",
+    "https://doi.org/10.48550/arXiv.1912.01734",
+  ]) assert.equal(normalizeQuery(query), "1912.01734");
+  assert.equal(normalizeQuery("https://doi.org/10.1234/A"), "10.1234/a");
+  assert.equal(normalizeQuery(" ALFRED "), "alfred");
+  assert.equal(normalizeQuery("  "), "");
 });

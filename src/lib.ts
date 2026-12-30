@@ -1,4 +1,5 @@
 import { explain } from "./explain.mjs";
+import { reportTitle } from "./titles";
 import { data } from "../scripts/check.mjs";
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 export const repo = "https://github.com/stlin256/paper-broadside";
@@ -14,9 +15,10 @@ export const cases = data.cases
     const independent = new Set(
       evidence.filter((e: any) => e.replicated).map((e: any) => e.group),
     ).size;
+    const guide = explain(c, evidence);
     return {
       ...c,
-      explanation: explain(c, evidence),
+      explanation: { ...guide, headline: reportTitle(c.id, guide.headline) },
       evidence,
       events,
       open,

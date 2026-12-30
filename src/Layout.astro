@@ -69,20 +69,20 @@ import Meta from "./Meta.astro";
       <div class="wrap flex items-center justify-between flex-wrap gap-4">
         <a class="brand flex items-center gap-3" href={base}>
           <img width="43" height="40" src={base + "sleuth.webp"} alt="" />
-          Paper Broadside
+          岸舰导弹
         </a>
         <nav class="flex gap-5 flex-wrap">
           {(
             [
-              ["", "首页", "home"],
-              ["cases", "案件库", "layers"],
-              ["authors", "查作者", "user"],
-              ["queue", "调查任务", "list"],
-              ["contribute", "参与", "heart"],
-              ["methodology", "方法", "search"],
-              ["about", "关于", "link"],
+              ["", "首页"],
+              ["cases", "案件库"],
+              ["authors", "查作者"],
+              ["queue", "调查任务"],
+              ["contribute", "提交证据"],
+              ["methodology", "方法"],
+              ["about", "关于"],
             ] as const
-          ).map(([p, n, icon]) => (
+          ).map(([p, n]) => (
             <a
               aria-current={
                 Astro.url.pathname.replace(base, "").split("/")[0] === p
@@ -91,7 +91,6 @@ import Meta from "./Meta.astro";
               }
               href={base + (p ? p + "/" : "")}
             >
-              <Icon name={icon} />
               {n}
             </a>
           ))}
@@ -122,12 +121,12 @@ import Meta from "./Meta.astro";
         </button>
       </div>
     </header>
-    <main class="wrap">
+    <main class:list={["wrap", { report: Astro.props.record }]}>
       <slot />
     </main>
     <footer class="wrap">
       <button id="auto">主题跟随系统</button>
-      <b>岸舰导弹-向海军论文开炮！</b>　Paper Broadside · PIR
+      <b>岸舰导弹-向海军论文开炮！</b>　Paper Broadside
       <br />
       登记与撤稿均不等于认定学术不端。记录可能有误或过时，请核对原始来源。严禁据此骚扰个人。
       <br />

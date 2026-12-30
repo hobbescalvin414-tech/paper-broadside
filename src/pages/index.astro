@@ -1,141 +1,112 @@
 ---
-import { Preview } from "../Experiment.jsx";
-import cards from "../../data/genui.json";
 import Sponsor from "../Sponsor.astro";
 import Star from "../Star.astro";
-import Icon from "../Icon.astro";
+
 import Agent from "../Agent.astro";
 import Layout from "../Layout.astro";
 import Row from "../Row.astro";
 import { cases, base, data, tasks, link } from "../lib";
+
+const lead = cases.find((c) => c.id === "PIR-2026-000034")!;
+const recent = cases.filter((c) => c.scope === "泛 AI" && c !== lead);
+const updates = cases
+  .flatMap((c) =>
+    c.evidence
+      .filter((e) => e.response || e.position === "反证")
+      .map((e) => ({ c, e })),
+  )
+  .sort((a, b) => b.e.date.localeCompare(a.e.date));
 ---
 
 <Layout title="科研证据登记库">
-  <div class="hero">
-    <div class="art">
-      <img
-        width="1536"
-        height="1024"
-        src={base + "hero720.webp"}
-        srcset={
-          base +
-          "hero420.webp 420w, " +
-          base +
-          "hero720.webp 720w, " +
-          base +
-          "hero1200.webp 1200w"
-        }
-        sizes="(max-width: 720px) min(86vw, 420px), (max-width: 900px) 42vw, min(46vw, 570px)"
-        fetchpriority="high"
-        decoding="async"
-        alt="陆军企鹅在岸上向海军企鹅的战舰开炮"
+  <section class="lookup">
+    <h1>AI 论文证据库</h1>
+    <form action={base + "cases/"}>
+      <input
+        name="q"
+        aria-label="搜索案件"
+        placeholder="论文标题、DOI 或 arXiv 链接"
       />
+      <button>搜索</button>
+    </form>
+    <a href={base + "authors/"}>按作者查论文</a>
+  </section>
+  <section class="feature">
+    <div>
+      <h2>
+        <a href={link(lead.id)}>{lead.explanation.headline}</a>
+      </h2>
+      <p>
+        机器人第一轮完成了唯一的任务，第二轮四项任务都没完成。在这个例子里，按论文描述算得
+        50%，用公开代码算得 20%。
+      </p>
+      <a href={link(lead.id) + "#story"}>查看演算和原始证据 →</a>
     </div>
-    <div class="relative">
-      <div class="tag">PIR　 /　 AI 论文证据库</div>
-      <h1>
-        岸舰导弹
-        <span class="block text-[.55em] font-medium mt-2">
-          向海军论文开炮！
-        </span>
-      </h1>
-      <p>大模型、智能体、具身智能。把论文里的结论，一条条拿出来核对。</p>
-      <form action={base + "cases/"} class="flex">
-        <input name="q" aria-label="搜索案件" placeholder="标题、DOI、arXiv" />
-        <button>搜索案件　→</button>
-      </form>
-      <div class="actions">
-        <a href={base + "authors/"}>按作者查论文 →</a>
-        <a href={base + "contribute/"}>＋ 提交发现</a>
-        <a href={base + "methodology/"}>怎么看证据？ ↗</a>
+    <img
+      src={base + "review.webp"}
+      width="540"
+      height="360"
+      alt="两只企鹅正在核对论文中的图表"
+    />
+  </section>
+  <div class="columns">
+    <section>
+      <div class="sectionHead">
+        <h2>最新调查</h2>
+        <div class="tabs">
+          <button id="latest">最近更新</button>
+          <button id="added">最近新增</button>
+        </div>
       </div>
-    </div>
-  </div>
-  <div class="sectionHead">
-    <h2>本期精选 · 动手试试</h2>
-    <a href={base + "cases/"}>浏览全部 →</a>
-  </div>
-  <div class="grid md:grid-cols-3 gap-4">
-    {cases
-      .filter((c) =>
-        ["position", "order", "average"].includes(c.explanation?.demo),
-      )
-      .sort((a, b) => b.id.localeCompare(a.id))
-      .slice(0, 3)
-      .map((c) => (
-        <a class="pick" href={link(c.id) + "#story"}>
-          <Preview spec={cards[c.explanation.demo].spec} />
-          <small>{c.title.split(":")[0]}</small>
-          <h3>{c.explanation.headline}</h3>
-          <span>
-            {cards[c.explanation.demo].spec.elements.control.props.label} →
-          </span>
-        </a>
+      {[
+        recent,
+        [...recent].sort(
+          (a, b) =>
+            b.created.localeCompare(a.created) || b.id.localeCompare(a.id),
+        ),
+      ].map((group, i) => (
+        <div class="feed" hidden={i === 1}>
+          {group.slice(0, 6).map((c) => (
+            <Row c={c} compact />
+          ))}
+        </div>
       ))}
-  </div>
-  <div class="sectionHead">
-    <h2>
-      <Icon name="news" />
-      最新发现
-    </h2>
-
-    <div class="tabs">
-      <button id="latest">最近更新</button>
-      <button id="added">最近新增</button>
-    </div>
-    <a href={base + "cases/"}>全部案件 →</a>
-  </div>
-  {[
-    cases,
-    [...cases].sort(
-      (a, b) => b.created.localeCompare(a.created) || b.id.localeCompare(a.id),
-    ),
-  ].map((group, i) => (
-    <div class="feed" hidden={i === 1}>
-      {group.slice(0, 4).map((c) => (
-        <Row c={c} />
-      ))}
-    </div>
-  ))}
-  <div class="sectionHead">
-    <h2>再算一遍</h2>
-  </div>
-  <div class="grid md:grid-cols-2 gap-4">
-    {cases
-      .filter((c) => ["mean", "vote"].includes(c.explanation?.demo))
-      .map((c) => (
-        <a class="pick" href={link(c.id) + "#story"}>
-          <h3>{c.explanation.headline}</h3>
-          <span>打开计算器 →</span>
-        </a>
-      ))}
-  </div>
-  <div class="sectionHead">
-    <h2>后续进展 · 回应与反证</h2>
-  </div>
-  {cases
-    .flatMap((c) =>
-      c.evidence
-        .filter((e) => e.response || e.position === "反证")
-        .map((e) => ({ c, e })),
-    )
-    .sort((a, b) => b.e.date.localeCompare(a.e.date))
-    .slice(0, 3)
-    .map(({ c, e }) => (
-      <article class="mb-3">
-        <small>
-          {e.date} · {e.response ? "回应" : "反证"} · {c.journal}
-        </small>
-        <h3>
-          <a href={link(c.id) + "#" + e.id}>
-            {c.explanation?.headline ?? c.claim} →
+      <a class="more" href={base + "cases/"}>
+        浏览全部案件 →
+      </a>
+    </section>
+    <aside>
+      <h2>动手复核</h2>
+      {recent
+        .filter((c) => c.explanation.demo)
+        .map((c) => (
+          <a class="sideLink" href={link(c.id) + "#story"}>
+            {c.explanation.headline}
           </a>
-        </h3>
-        <p>{e.description}</p>
-      </article>
-    ))}
+        ))}
+      <h2>待调查</h2>
+      {tasks.slice(0, 3).map((t) => (
+        <a class="sideLink" href={t.url}>
+          {t.task}
+        </a>
+      ))}
+      <a class="more" href={base + "queue/"}>
+        全部 {tasks.length} 项任务 →
+      </a>
+      <h2>回应与反证</h2>
+      {updates.slice(0, 3).map(({ c, e }) => (
+        <a class="sideLink" href={link(c.id) + "#" + e.id}>
+          <small>
+            {e.response ? "作者回应" : "反证"}　{e.date}
+          </small>
+          {c.explanation.headline}
+        </a>
+      ))}
+    </aside>
+  </div>
   <div class="sectionHead">
-    <h2>一起调查</h2>
+    <h2>参与核查</h2>
+    <a href={base + "contribute/"}>提交证据 →</a>
   </div>
   <div class="overview">
     <Agent />
@@ -165,27 +136,6 @@ import { cases, base, data, tasks, link } from "../lib";
     </div>
   </div>
   <Sponsor />
-  <div class="sectionHead">
-    <h2>
-      <Icon name="microscope" />
-      开放调查 · {tasks.length}
-    </h2>
-    <div class="actions">
-      <a href={base + "queue/"}>全部任务 →</a>
-      <a href={base + "contribute/"}>提交证据 ↗</a>
-    </div>
-  </div>
-  <div class="taskGrid grid md:grid-cols-3 gap-4">
-    {tasks.slice(0, 3).map((t) => (
-      <article>
-        <code>{t.caseId}</code>
-        <p>{t.task}</p>
-        <div class="taskActions">
-          <a href={link(t.caseId) + "#questions"}>查看材料 →</a>
-        </div>
-      </article>
-    ))}
-  </div>
   <Star placement="home" />
 </Layout>
 <script>
@@ -203,28 +153,147 @@ import { cases, base, data, tasks, link } from "../lib";
 </script>
 
 <style>
-  .pick {
+  .lookup,
+  .lookup form {
     display: flex;
-    flex-direction: column;
-    gap: 10px;
+    align-items: center;
+    gap: 24px;
+  }
+  .lookup form {
+    flex: 1;
+    gap: 0;
+  }
+  .lookup input {
+    flex: 1;
+    min-width: 0;
+    border-radius: 5px 0 0 5px;
     background: var(--card);
-    border: 1px solid var(--line);
-    padding: 16px;
-    border-radius: 16px;
-    color: var(--ink);
-    text-decoration: none;
+    height: 46px;
   }
-  .pick:hover {
-    border-color: var(--sea);
+  .lookup button {
+    height: 46px;
+    border-radius: 0 5px 5px 0;
+    padding: 0 25px;
   }
-  .pick h3 {
+  .lookup h1 {
+    font-size: 21px;
     margin: 0;
-    font-size: 20px;
-    line-height: 1.5;
   }
-  .pick span {
-    margin-top: auto;
-    color: var(--sea);
-    font-size: 14px;
+  .lookup a,
+  .feature div > a,
+  .more {
+    font-size: 15px;
+    font-weight: 650;
+  }
+  .feature {
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 5%;
+    align-items: center;
+    padding: 26px 0 30px;
+    margin: 24px 0 28px;
+    border-block: 1px solid var(--line);
+  }
+  .feature img {
+    width: 100%;
+    max-width: 370px;
+    justify-self: center;
+  }
+  .feature h2 {
+    font-size: clamp(26px, 3.1vw, 40px);
+    letter-spacing: -0.025em;
+    line-height: 1.4;
+    text-wrap: balance;
+    margin: 0;
+  }
+  .feature h2 a,
+  .sideLink {
+    color: var(--ink);
+  }
+  .feature p {
+    font-size: 17px;
+    line-height: 1.85;
+    margin: 16px 0;
+    color: var(--muted);
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 2.3fr) minmax(250px, 1fr);
+    gap: 5%;
+  }
+  .columns .sectionHead,
+  .columns h2 {
+    margin: 0;
+    padding: 0;
+    min-height: 40px;
+  }
+  .columns h2 {
+    font-size: 21px;
+    line-height: 40px;
+  }
+  .columns aside {
+    border-left: 1px solid var(--line);
+    padding-left: 10%;
+  }
+  .sideLink {
+    display: block;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    line-height: 1.6;
+  }
+  .sideLink small,
+  .more {
+    display: block;
+  }
+  .more {
+    margin-top: 16px;
+  }
+  aside h2:not(:first-child) {
+    margin-top: 24px;
+  }
+  @media (max-width: 760px) {
+    .lookup {
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+    }
+    .lookup form {
+      order: 3;
+      flex-basis: 100%;
+    }
+    .lookup input {
+      font-size: 14px;
+      padding: 8px;
+    }
+    .lookup button {
+      padding: 0 14px;
+    }
+    .feature,
+    .columns {
+      display: block;
+    }
+    .feature {
+      margin: 18px 0;
+      padding: 20px 0;
+      position: relative;
+    }
+    .feature img {
+      width: 72px;
+      position: absolute;
+      right: 0;
+      bottom: 6px;
+    }
+    .feature h2 {
+      font-size: 23px;
+    }
+    .feature p {
+      font-size: 16px;
+      margin: 12px 0 22px;
+    }
+    .columns aside {
+      padding: 0;
+      border: none;
+      margin-top: 28px;
+    }
   }
 </style>

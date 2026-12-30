@@ -14,11 +14,9 @@ const lookup = cases.map(({ id, doi, paperUrl, title }) => ({
 <Layout title="作者论文索引">
   <h1 class="mascot">
     <img src={base + "doi.webp"} width="70" height="68" alt="" />
-    作者论文索引
+    按作者查论文
   </h1>
-  <p>
-    确认作者后，自动跨库检索、合并去重。也可以复制指令，让 AI 从姓名开始查。
-  </p>
+  <p>输入姓名，核对机构和代表作。确认作者后，系统会合并多个数据库中的论文。</p>
   <section
     id="library"
     class="panel"
@@ -33,15 +31,16 @@ const lookup = cases.map(({ id, doi, paperUrl, title }) => ({
         maxlength="140"
       />
       <button>查找作者</button>
-      <button type="button" id="direct" aria-live="polite">
-        复制作者指令
-      </button>
     </form>
     <small>
       支持英文姓名、ORCID 和 Semantic Scholar ID。姓名查询会发送至这两个平台。
     </small>
     <details id="previewCmd">
-      <summary>预览 AI 指令</summary>
+      <summary>用 AI 审查作者的论文</summary>
+      <button type="button" id="direct" aria-live="polite">
+        复制作者指令
+      </button>
+
       <p id="command">{template.trim()}</p>
     </details>
     <p id="msg" role="status"></p>
@@ -55,7 +54,10 @@ const lookup = cases.map(({ id, doi, paperUrl, title }) => ({
       <div id="links" class="flex gap-3 flex-wrap my-3"></div>
     </details>
     <details>
-      <summary><Icon name="database" />导入已有书目</summary>
+      <summary>
+        <Icon name="database" />
+        导入已有书目
+      </summary>
       <p class="muted">
         从 Google Scholar 作者主页勾选论文，导出 BibTeX 后导入。arXiv 可用{" "}
         <a href={repo + "/tree/main/skills/author-paper-review"}>Skill</a>{" "}
@@ -89,10 +91,10 @@ const lookup = cases.map(({ id, doi, paperUrl, title }) => ({
     <div id="rows"></div>
   </section>
   <p class="muted">
-    开放数据与工具 · <a href="https://orcid.org/">ORCID</a> ·{" "}
-    <a href="https://www.semanticscholar.org/">Semantic Scholar</a> ·{" "}
-    <a href="https://www.crossref.org/">Crossref</a> ·{" "}
-    <a href={base + "orcid-utils-license.txt"}>orcid-utils</a> ·{" "}
+    开放数据与工具　<a href="https://orcid.org/">ORCID</a>　
+    <a href="https://www.semanticscholar.org/">Semantic Scholar</a>　
+    <a href="https://www.crossref.org/">Crossref</a>　
+    <a href={base + "orcid-utils-license.txt"}>orcid-utils</a>　
     <a href={base + "citation-license.txt"}>Citation.js</a>
   </p>
 </Layout>
@@ -128,7 +130,7 @@ const lookup = cases.map(({ id, doi, paperUrl, title }) => ({
   }
   .searchAuthor {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
     margin-bottom: 8px;
   }
@@ -158,7 +160,7 @@ const lookup = cases.map(({ id, doi, paperUrl, title }) => ({
   }
   @media (max-width: 640px) {
     .searchAuthor {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
     }
     .searchAuthor input {
       grid-column: 1/-1;
@@ -244,7 +246,7 @@ const lookup = cases.map(({ id, doi, paperUrl, title }) => ({
 
   function counts() {
     $("#summary").textContent =
-      (confirmed ? confirmed + " · " : "") +
+      (confirmed ? confirmed + "　" : "") +
       "已选 " +
       items.filter((x) => x.selected).length +
       " / " +
@@ -260,7 +262,7 @@ const lookup = cases.map(({ id, doi, paperUrl, title }) => ({
       .map(
         (s) =>
           s.from +
-          " · " +
+          "　" +
           s.count +
           (s.error ? "（部分结果：" + s.error + "）" : ""),
       )
@@ -278,13 +280,13 @@ const lookup = cases.map(({ id, doi, paperUrl, title }) => ({
         p.selected = box.checked;
         counts();
       };
-      label.append((p.year || "—") + " · " + p.title);
+      label.append((p.year || "—") + "　" + p.title);
       add(
         art,
         "p",
         [p.authors?.slice?.(0, 6)?.join?.("、"), p.sources.join(" / ")]
           .filter(Boolean)
-          .join(" · "),
+          .join("　"),
       ).className = "muted";
       if (p.identityConflicts?.length)
         add(art, "p", "标识存在冲突，请核对来源。").className = "muted";
@@ -335,7 +337,7 @@ const lookup = cases.map(({ id, doi, paperUrl, title }) => ({
       msg.textContent = found.length
         ? "请核对机构和公开主页，再确认作者。"
         : "没有匹配，请尝试其他拼写。";
-      msg.textContent += " " + errors.join(" · ");
+      msg.textContent += " " + errors.join("　");
       for (const a of found) {
         const o = a.id.includes("-");
         if (o && !isValid(a.id)) throw Error("ORCID 校验位错误");
@@ -349,7 +351,7 @@ const lookup = cases.map(({ id, doi, paperUrl, title }) => ({
             ? "https://orcid.org/"
             : "https://www.semanticscholar.org/author/") + a.id,
         );
-        add(el, "button", "确认作者 · 一键检索").onclick = () =>
+        add(el, "button", "确认并检索论文").onclick = () =>
           run(async () => {
             if (items.length && !confirm("将替换当前书目，继续吗？")) {
               msg.textContent = "已保留原清单";
@@ -359,7 +361,7 @@ const lookup = cases.map(({ id, doi, paperUrl, title }) => ({
             $("#results").hidden = true;
             $("#rows").replaceChildren();
             options.replaceChildren();
-            add(options, "strong", "当前作者 · " + a.name + " " + a.id);
+            add(options, "strong", "当前作者　" + a.name + " " + a.id);
             confirmed = a.id === a.name ? a.id : a.name + " (" + a.id + ")";
             $("#command").textContent = promptFor(confirmed);
             $("#direct").textContent = "复制作者指令";
@@ -369,12 +371,12 @@ const lookup = cases.map(({ id, doi, paperUrl, title }) => ({
             const reports = await gather(a, (name, n, error, r) => {
               merge(r);
               done.push(name + (error ? " 暂不可用" : " " + n + " 条"));
-              msg.textContent = "检索中 · " + done.join(" ｜ ");
+              msg.textContent = "检索中　" + done.join(" ｜ ");
             });
             $("#clear").disabled = false;
             msg.textContent =
               a.name +
-              " · 合并后 " +
+              "　合并后 " +
               items.length +
               " 篇，" +
               reports.filter((r) => r.error).length +
