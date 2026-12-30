@@ -15,12 +15,30 @@ import AttachmentReader from "./AttachmentReader.astro";
   />
 
   <h1>提交证据</h1>
-  <div class="flex flex-wrap gap-5">
-    <a href="#entry">填写投稿</a>
+  <div class="flex flex-wrap gap-x-5 gap-y-1">
+    <a href="#entry" data-kind="新主张">
+      新论文发现
+    </a>
+    <a href="#entry" data-kind="支持">
+      补充复核
+    </a>
+    <a href="#entry" data-kind="反证">
+      提交反证
+    </a>
+    <a href="#entry" data-kind="背景">
+      作者回应
+    </a>
+    <a href="#entry" data-kind="评估挑战">
+      申请复评
+    </a>
     <a href="#agent">复制 AI 指令</a>
     <a href="#fix">纠错或申诉</a>
   </div>
-  <p>本页生成草稿，预览后到 GitHub 创建 PR。请勿填写私人资料。</p>
+  <p>
+    先到<a href={base + "cases/"}>案件库查重</a>
+    。草稿在浏览器本地生成，确认后再到 GitHub
+    创建合并请求（PR）。请勿填写私人资料。
+  </p>
   <p>
     新投稿的原创代码和文档采用
     <a href={repo + "/blob/main/LICENSE"}>MITNC-1.0（No Claude）</a>
@@ -41,9 +59,9 @@ import AttachmentReader from "./AttachmentReader.astro";
       案件编号或论文链接
       <input required name="ref" placeholder="PIR、DOI、arXiv 或公开链接" />
     </label>
+    <p class="md:col-span-2" id="routeHelp" role="status"></p>
     <p class="md:col-span-2">
-      每篇新稿都要让读者能亲手核对。填写以下必填项后，页面会生成可切换的 GenUI
-      互动证据卡。先试着核对，再检查分享文案是否保留了局限和来源。
+      预览时，先按你写的步骤亲手核对一次，再复制证据卡，检查分享文案是否保留了条件、局限和来源。
     </p>
     <h2 class="md:col-span-2">撰写核查报告</h2>
     {fields.map(([key, max, hint]) => (
@@ -53,7 +71,7 @@ import AttachmentReader from "./AttachmentReader.astro";
           required
           name={key}
           maxlength={max || undefined}
-          rows={max ? 2 : 5}
+          rows={key === "一分钟读懂" ? 6 : max ? 2 : 5}
           placeholder={hint}
         ></textarea>
       </label>
@@ -93,6 +111,12 @@ import AttachmentReader from "./AttachmentReader.astro";
   </form>
   <div id="preview" hidden>
     <h2>确认公开内容</h2>
+    <div id="readerCheck">
+      <h3>首次阅读</h3>
+      <div id="briefPreview"></div>
+      <p id="advice" role="status"></p>
+    </div>
+    <h3>试用互动证据卡</h3>
     <DraftPreview client:load />
     <pre class="whitespace-pre-wrap"></pre>
     <div id="download" hidden>
@@ -122,6 +146,7 @@ import AttachmentReader from "./AttachmentReader.astro";
 <script>
   import { figureInput } from "./figure-input";
   import { figureSection } from "./figures.mjs";
+  import { splitBrief } from "./reading.mjs";
   import { parseSubmission } from "./submission.mjs";
   import { manifest, markdown, pack } from "./bundle.mjs";
   const proof = document.querySelector<HTMLInputElement>("#proof")!;
@@ -131,9 +156,30 @@ import AttachmentReader from "./AttachmentReader.astro";
   const f = document.querySelector<HTMLFormElement>("#entry")!;
   const params = new URLSearchParams(location.search);
   const sel = f.querySelector("select")!;
-  const preset = params.get("type");
+  const preset = params.get("type") || (params.has("case") ? "支持" : "新主张");
   if (preset && [...sel.options].some((o) => o.value === preset))
     sel.value = preset;
+  const instructions: Record<string, string> = {
+    新主张: "填写论文链接或 DOI，聚焦一个可以用公开材料验证的说法。",
+    支持: "填写案件编号，说明新增材料如何支持原发现，交代是否独立复核。",
+    反证: "填写案件编号，标出与原发现冲突的结果和成立条件。",
+    背景: "填写案件编号。作者回应作为背景材料提交，请附公开原文、日期和回应对象。",
+    评估挑战: "填写案件编号，指出需要重评的判断、对应规则和依据。",
+    纠错: "填写案件编号、原记录位置和更正依据。简单笔误可直接走纠错入口。",
+  };
+  function route() {
+    document.querySelector("#routeHelp")!.textContent = instructions[sel.value];
+  }
+  sel.onchange = route;
+  route();
+  document.querySelectorAll<HTMLAnchorElement>("[data-kind]").forEach(
+    (a) =>
+      (a.onclick = () => {
+        sel.value = a.dataset.kind!;
+        sel.dispatchEvent(new Event("input", { bubbles: true }));
+        route();
+      }),
+  );
   const paper = params.get("paper");
   if (paper) f.querySelector("input")!.value = paper;
   const ref = params.get("case");
@@ -165,6 +211,38 @@ import AttachmentReader from "./AttachmentReader.astro";
     try {
       const photos = figures();
       const entry = parseSubmission(body);
+      const preview = document.querySelector("#briefPreview")!;
+      const brief = splitBrief(entry.一分钟读懂);
+      preview.replaceChildren();
+      const parts = brief
+        ? [
+            ["研究任务", brief.task],
+            ["核查观察", brief.observation],
+            ["可能影响", brief.impact],
+          ]
+        : [["导读", entry.一分钟读懂]];
+      for (const [label, text] of [
+        ["标题", entry.一句话标题],
+        ...parts,
+        ["证据边界", entry.证据边界],
+      ]) {
+        const p = document.createElement("p"),
+          strong = document.createElement("strong");
+        strong.textContent = label + "　";
+        p.append(strong, text);
+        preview.append(p);
+      }
+      const tips = [];
+      if (/[?？]/.test(entry.一句话标题)) tips.push("把问句改成带条件的发现。");
+      if (!brief)
+        tips.push(
+          "可在导读里依次用「研究任务：」「核查观察：」「可能影响：」分段。旧格式仍可提交。",
+        );
+      if (/\b[A-Z]{2,}\b/.test(entry.一句话标题 + " " + entry.一分钟读懂))
+        tips.push("检查缩写首次出现时是否有中文解释。");
+      document.querySelector("#advice")!.textContent =
+        tips.join(" ") +
+        " 只看这段导读，检查读者能否分清实测、推断和未验证的部分。";
       md = markdown(body + figureSection(photos), items);
       items.push(...photos);
       document.dispatchEvent(
@@ -234,6 +312,15 @@ import AttachmentReader from "./AttachmentReader.astro";
 </script>
 
 <style>
+  #readerCheck {
+    border-left: 3px solid var(--accent);
+    padding-left: 16px;
+    margin-block: 24px;
+  }
+  #advice {
+    color: var(--sea);
+    font-size: 15px;
+  }
   #pasteArea {
     border: 2px dashed var(--line);
     padding: 16px;

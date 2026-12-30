@@ -1,5 +1,5 @@
 import { explain } from "./explain.mjs";
-import { reportTitle } from "./titles";
+import { readingGuide } from "./reading.mjs";
 import { data } from "../scripts/check.mjs";
 export const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 export const repo = "https://github.com/stlin256/paper-broadside";
@@ -18,7 +18,7 @@ export const cases = data.cases
     const guide = explain(c, evidence);
     return {
       ...c,
-      explanation: { ...guide, headline: reportTitle(c.id, guide.headline) },
+      explanation: readingGuide(guide, c),
       evidence,
       events,
       open,
@@ -28,7 +28,7 @@ export const cases = data.cases
   })
   .sort(
     (a: any, b: any) =>
-      b.updated.localeCompare(a.updated) || a.id.localeCompare(b.id),
+      b.updated.localeCompare(a.updated) || b.id.localeCompare(a.id),
   );
 export const tasks = cases.flatMap((c: any) =>
   c.open.map((q: any, i: number) => ({

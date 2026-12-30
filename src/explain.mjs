@@ -4,7 +4,7 @@ import archives from "../data/archive-topics.json" with { type: "json" };
 import cards from "../data/genui.json" with { type: "json" };
 
 export function evidenceLabel(e) {
-  return e.position + (e.response ? " · 作者回应" : "");
+  return e.position + (e.response ? "（作者回应）" : "");
 }
 
 export function explain(c, evidence) {
@@ -48,17 +48,9 @@ export function resolveGuide(c, evidence, guide, entries, archive = false) {
   }));
   if (archive) {
     const batch = c.claim.includes("批次");
-    const figure = c.claim.match(/^图 (\S+) 所示/);
     return {
       sources,
-      headline:
-        guide.topic +
-        " · " +
-        (batch
-          ? "期刊对这批投稿提出疑问，哪些涉及本文？"
-          : figure
-            ? "图 " + figure[1] + " 的结果能从原始数据中核实吗？"
-            : c.claim),
+      headline: guide.topic + "的" + c.category + "争议",
       summary: refs.map((e) => e.description).join(""),
       limit:
         "这里转述 PLOS ONE 撤稿公告，本站没有独立核查原始数据。" +

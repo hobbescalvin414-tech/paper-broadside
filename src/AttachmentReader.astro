@@ -25,6 +25,7 @@ const { files } = Astro.props;
       <select class="file-picker" aria-label="切换附件"></select>
       <div class="file-pane">
         <div class="file-tools">
+          <small data-version></small>
           <strong data-filename aria-live="polite"></strong>
           <button type="button" data-raw hidden>
             原文
@@ -39,6 +40,7 @@ const { files } = Astro.props;
             原件 ↗
           </a>
         </div>
+
         <div
           class="file-body"
           tabindex="0"
@@ -217,6 +219,13 @@ const { files } = Astro.props;
     border-bottom: 1px solid var(--line);
     padding: 8px 14px;
     column-gap: 2px;
+  }
+  [data-version]:empty {
+    display: none;
+  }
+  [data-version]:not(:empty) {
+    width: 100%;
+    font-size: 13px;
   }
   .file-tools strong {
     margin-right: auto;

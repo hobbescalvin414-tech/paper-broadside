@@ -8,13 +8,12 @@ import prompt from "./prompt.txt?raw";
   <div class="agentHead">
     <img src={base + "coder.webp"} width="76" height="68" alt="" />
     <div>
-      <div class="tag">AI REVIEW</div>
       <h3>用 AI 辅助核查论文</h3>
       <small>查原文、找反例、写草稿。你核对后再公开。</small>
     </div>
   </div>
   <button type="button" id="copy" aria-live="polite">
-    复制核查指令
+    复制 AI 调查指令
   </button>
   <details>
     <summary>查看完整指令</summary>
@@ -26,22 +25,26 @@ import prompt from "./prompt.txt?raw";
   <AuthorCommand />
 </section>
 <script>
-  const copy = document.querySelector<HTMLButtonElement>("#copy")!;
-  let timer: number;
-  copy.onclick = async () => {
-    const p = document.querySelector<HTMLElement>("#prompt")!;
-    try {
-      await navigator.clipboard.writeText(p.textContent!.trim());
-      copy.textContent = "已复制 ✓";
-      window.clearTimeout(timer);
-      timer = window.setTimeout(
-        () => (copy.textContent = "复制核查指令"),
-        2400,
-      );
-    } catch {
-      p.parentElement!.setAttribute("open", "");
-      window.getSelection()?.selectAllChildren(p);
-      copy.textContent = "请手动复制";
-    }
-  };
+  document
+    .querySelectorAll<HTMLButtonElement>("#copy,[data-copy-agent]")
+    .forEach((copy) => {
+      let timer: number;
+      copy.onclick = async () => {
+        const p = document.querySelector<HTMLElement>("#prompt")!;
+        try {
+          await navigator.clipboard.writeText(p.textContent!.trim());
+          copy.textContent = "已复制 ✓";
+          window.clearTimeout(timer);
+          timer = window.setTimeout(
+            () => (copy.textContent = "复制 AI 调查指令"),
+            2400,
+          );
+        } catch {
+          p.parentElement!.setAttribute("open", "");
+          p.scrollIntoView({ block: "center" });
+          window.getSelection()?.selectAllChildren(p);
+          copy.textContent = "请手动复制";
+        }
+      };
+    });
 </script>

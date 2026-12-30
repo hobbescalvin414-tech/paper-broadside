@@ -1231,10 +1231,16 @@ test("投稿模板由网页、手写稿和互动证据卡共用", () => {
 
 test("八段模板保留注释填写后，标题和证据卡只含示例正文", () => {
   const example = parseSubmission(readDraft("docs/READER-EXAMPLE.md", "utf8"));
-  let filled = readDraft("submissions/TEMPLATE.md", "utf8").replaceAll("\r\n", "\n");
+  let filled = readDraft("submissions/TEMPLATE.md", "utf8").replaceAll(
+    "\r\n",
+    "\n",
+  );
   for (const [key] of fields) {
     const heading = "## " + key + "\n";
-    filled = filled.replace(heading, () => heading + "\n" + example[key] + "\n");
+    filled = filled.replace(
+      heading,
+      () => heading + "\n" + example[key] + "\n",
+    );
   }
   const parsed = parseSubmission(filled);
   assert.deepEqual(parsed, example);
@@ -1273,7 +1279,7 @@ test("导读和来源跟随指定 EVID，与支持、反证和回应的排列无
     assert.equal(result.summary, "观察甲");
     assert.deepEqual(result.sources, [
       { id: "A", label: "支持", url: a.source },
-      { id: "B", label: "反证 · 作者回应", url: b.source },
+      { id: "B", label: "反证（作者回应）", url: b.source },
     ]);
     assert.throws(() => resolveGuide(c, es, guide, { B: entries.B }), /读者卡/);
     assert.throws(() => resolveGuide(c, es, {}, entries), /evidenceId/);
@@ -1350,9 +1356,14 @@ test("互动配图保留步骤、说明、图片内容和相对链接", async ()
 import { normalizeQuery, searchText } from "../src/search.mjs";
 
 test("案件全文检索只索引内容，保留嵌套证据和数值", () => {
-  const text = searchText({ assessment: "未评估", evidence: [{ title: "ALFRED", count: 0 }] });
+  const text = searchText({
+    assessment: "未评估",
+    evidence: [{ title: "ALFRED", count: 0 }],
+  });
   assert(!text.includes("assessment"));
-  assert(text.includes("未评估") && text.includes("alfred") && text.includes("0"));
+  assert(
+    text.includes("未评估") && text.includes("alfred") && text.includes("0"),
+  );
 });
 
 test("arXiv 链接、版本号和 DOI 归一化", () => {
@@ -1363,8 +1374,40 @@ test("arXiv 链接、版本号和 DOI 归一化", () => {
     "arXiv:1912.01734v2",
     "1912.01734v2",
     "https://doi.org/10.48550/arXiv.1912.01734",
-  ]) assert.equal(normalizeQuery(query), "1912.01734");
+  ])
+    assert.equal(normalizeQuery(query), "1912.01734");
   assert.equal(normalizeQuery("https://doi.org/10.1234/A"), "10.1234/a");
   assert.equal(normalizeQuery(" ALFRED "), "alfred");
   assert.equal(normalizeQuery("  "), "");
+});
+
+import { readingGuide, splitBrief } from "../src/reading.mjs";
+test("导读按投稿分段，保留旧稿条件与结论", () => {
+  const summary =
+    "研究任务：按指令操作。\n核查观察：复算两次。可能影响：权重会改变均值。";
+  const record = { scope: "泛 AI" };
+  const guide = { headline: "按指令操作的计分", summary, limit: "只做模拟" };
+  assert.deepEqual(splitBrief(summary), {
+    task: "按指令操作。",
+    observation: "复算两次。",
+    impact: "权重会改变均值。",
+  });
+  assert.equal(readingGuide(guide, record).headline, guide.headline);
+  assert.equal(splitBrief("研究任务：一项。可能影响：两项。"), null);
+  for (const c of data.cases) {
+    const source = explain(
+      c,
+      data.evidence.filter((e) => e.caseId === c.id),
+    );
+    const result = readingGuide(source, c);
+    assert.doesNotMatch(result.headline, /[？?]$/);
+    assert.deepEqual(result.sources, source.sources);
+    assert.equal(result.limit, source.limit);
+    assert.equal(result.summary, source.summary);
+    if (result.observation !== undefined && !result.impact)
+      assert.ok(
+        result.observation === source.summary ||
+          result.headline + "。" + result.observation === source.summary,
+      );
+  }
 });

@@ -16,6 +16,7 @@ type Attachment = {
   raw?: string;
   evidence?: string;
   snapshot?: string;
+  previewRevision?: string;
 };
 
 function sizeLabel(bytes: number) {
@@ -259,15 +260,21 @@ export function initReader(root: HTMLElement) {
       file.kind === "link" || file.name.length > 55 ? file.label : file.name;
     filename.title = file.name;
     source.hidden = !file.url;
+    source.textContent = file.previewRevision ? "登记原件 ↗" : "原件 ↗";
+    find("[data-version]").textContent = file.previewRevision
+      ? "本地仓库副本 " + file.previewRevision + "，请打开登记原件核对版本。"
+      : "";
     if (file.url) source.href = file.url;
     evidence.hidden = !file.evidence;
     evidence.textContent = file.evidence || "";
     evidence.href = "#" + file.evidence;
     foot.textContent = file.local
       ? "本地文件"
-      : file.snapshot
-        ? "登记版本　" + file.url!.split("/blob/")[1].slice(0, 8)
-        : new URL(file.url!).hostname;
+      : file.previewRevision
+        ? "本地预览"
+        : file.snapshot
+          ? "登记版本　" + file.url!.split("/blob/")[1].slice(0, 8)
+          : new URL(file.url!).hostname;
     if (file.kind === "link") {
       message(
         file.local

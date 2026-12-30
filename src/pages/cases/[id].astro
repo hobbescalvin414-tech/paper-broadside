@@ -18,6 +18,8 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
   const snapshot = snapshots.get(file.url);
   return {
     ...file,
+    previewRevision: snapshot?.previewRevision,
+    label: file.label.replaceAll(" · ", "　"),
     snapshot: snapshot && base + "attachments/" + snapshot.key + ".json",
   };
 });
@@ -30,18 +32,29 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
       {c.id} / {c.scope} / {c.category}
     </code>
   </div>
-  {c.explanation ? <Story c={c} /> : <h1>{c.claim}</h1>}
+  {c.explanation ? (
+    <Story c={c} hasCard={c.evidence.some((e) => readers[e.id])} />
+  ) : (
+    <h1>{c.claim}</h1>
+  )}
+  {c.evidence.some((e) => readers[e.id]) && <h2 id="check">逐步复核</h2>}
   {c.evidence
     .filter((e) => readers[e.id])
     .map((e) => (
-      <div data-evidence-card id={"reader-" + e.id}>
+      <div
+        class:list={{
+          primary:
+            e.id === c.explanation.sources[0].id &&
+            readers[e.id].一分钟读懂 === c.explanation.summary,
+        }}
+        data-evidence-card
+        id={"reader-" + e.id}
+      >
         <EvidenceCard
-          attribution={evidenceLabel(e).replace(" · ", "，") + "　" + e.id}
+          attribution={evidenceLabel(e) + "　" + e.id}
           entry={{
             ...readers[e.id],
-            ...(e.id === c.explanation.sources[0].id
-              ? { 一句话标题: c.explanation.headline }
-              : {}),
+
             images: readers[e.id].images.map(({ stage, caption, name }) => ({
               stage,
               caption,
@@ -57,7 +70,7 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
   {c.explanation && <p>{c.claim}</p>}
   <article>
     <h3>{c.title}</h3>
-    {c.journal} {c.published}{" "}
+    {c.journal.replaceAll(" · ", "，")} {c.published}{" "}
     <a href={c.paperUrl ?? "https://doi.org/" + c.doi}>
       {c.doi ? "DOI " + c.doi : "论文原文"} ↗
     </a>{" "}
@@ -96,7 +109,8 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
       　出版处理不代表对研究者的定性。
     </small>
   </article>
-  <div class="sectionHead">
+  {files.length > 0 && <AttachmentReader files={files} />}
+  <div class="sectionHead" id="sources">
     <h2>
       <Icon name="book" />
       证据与来源
@@ -154,12 +168,17 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
                     <path d="m21 11-9 9a6 6 0 0 1-8.5-8.5L13 2a4 4 0 0 1 5.7 5.7l-9.5 9.5a2 2 0 0 1-2.8-2.8L15 6" />
                   </svg>
                   阅读附件　{files.filter((f) => f.evidence === e.id).length}
-                  <span aria-hidden="true">↓</span>
+                  <span aria-hidden="true">↑</span>
                 </a>
               )}
+              <p>
+                <strong>复核方法　</strong>
+                {e.method}
+              </p>
+              {e.materials && <a href={e.materials}>原始材料 ↗ </a>}
+              {e.code && <a href={e.code}>检测代码 ↗</a>}
               <details>
-                <summary class="cursor-pointer">方法、来源关系与授权</summary>
-                <p>{e.method}</p>
+                <summary class="cursor-pointer">来源关系与授权</summary>
                 <p>
                   {e.independence}　{e.group}
                 </p>
@@ -167,8 +186,7 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
                   <a href={"#" + id}>{id} </a>
                 ))}
                 <p>{e.replicated ? "有独立复现" : "未登记独立复现"}</p>
-                {e.materials && <a href={e.materials}>原始材料 ↗ </a>}
-                {e.code && <a href={e.code}>检测代码 ↗</a>}
+
                 {e.detector && (
                   <p>
                     {e.detector.model} {e.detector.version}　{e.detector.score}{" "}
@@ -191,13 +209,39 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
       </section>
     ))}
   </div>
-  {files.length > 0 && <AttachmentReader files={files} />}
+  <section id="responses">
+    <h2>作者回应</h2>
+    {c.response === "有回应" ? (
+      c.evidence
+        .filter((e) => e.response)
+        .map((e) => (
+          <p>
+            <a href={"#" + e.id}>
+              {e.date}　{e.position}　{e.description} ↑
+            </a>
+          </p>
+        ))
+    ) : (
+      <p class="muted">尚无公开回应登记。</p>
+    )}
+    <a href={base + "contribute/?case=" + c.id + "&type=背景#entry"}>
+      补充公开回应 →
+    </a>
+  </section>
   <section id="questions">
     <h2>
       <Icon name="microscope" />
       后续调查
     </h2>
     {!c.questions.length && "暂无登记任务"}
+    {c.open.length > 0 && (
+      <p>
+        <a href={repo + "/issues?q=" + encodeURIComponent("is:issue " + c.id)}>
+          先查认领记录 ↗
+        </a>
+        　已有认领可加入讨论，首次认领请写明方法和预计完成时间。
+      </p>
+    )}
     <div class="questionList">
       {c.questions.map((q) => (
         <article>
@@ -210,23 +254,27 @@ const files = c.evidence.flatMap(filesFor).map((file) => {
                 tasks.find((t) => t.caseId === c.id && t.task === q.text)?.claim
               }
             >
-              认领任务 ↗
+              填写认领计划 ↗
             </a>
           )}
         </article>
       ))}
     </div>
   </section>
-  <h2>
+  <h2 id="progress">
     <Icon name="time" />
     事件时间线
   </h2>
+  {!c.events.length && <p>暂无新增事件。</p>}
   {c.events.map((e) => (
     <p>
       {e.date}　<a href={e.source}>{e.description} ↗</a>　<code>{e.id}</code>
     </p>
   ))}
   <p>
+    <a href={base + "contribute/?case=" + c.id + "&type=支持"}>
+      补充复核结果 →
+    </a>{" "}
     <a href={repo + "/commits/main/data/"}>数据版本历史 ↗</a>{" "}
     <a href={base + "contribute/?case=" + c.id + "#fix"}>纠错与申诉</a>
   </p>

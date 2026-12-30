@@ -2,13 +2,17 @@
 import { searchText } from "./search.mjs";
 import { link } from "./lib";
 import { filesFor } from "./attachments.mjs";
-const { c, compact = false } = Astro.props;
+const { c, compact = false, added = false } = Astro.props;
 const count = c.evidence.flatMap(filesFor).length;
 const rebuttal = c.evidence.some((e) => e.position === "反证");
 ---
 
 <div
   class="result"
+  data-id={c.id}
+  data-created={c.created}
+  data-updated={c.updated}
+  data-published={c.published}
   data-search={compact ? undefined : searchText(c)}
   data-fields={
     compact
@@ -28,13 +32,18 @@ const rebuttal = c.evidence.some((e) => e.position === "反证");
   data-doi={c.doi?.toLowerCase()}
 >
   <div class="byline">
-    <small>{c.title}</small>
-    <time datetime={c.updated}>{c.updated}</time>
+    <small>{compact ? c.explanation.topic || c.category : c.title}</small>
+    <time datetime={added ? c.created : c.updated}>
+      {added ? "登记 " : "更新 "}
+      {added ? c.created : c.updated}
+    </time>
   </div>
   <h3>
     <a href={link(c.id)}>{c.explanation.headline}</a>
   </h3>
-  {!compact && <p>{c.explanation.summary}</p>}
+  {(c.explanation.observation ?? c.explanation.summary) && (
+    <p>{c.explanation.observation ?? c.explanation.summary}</p>
+  )}
   {!compact && (
     <div class="links">
       <a href={link(c.id)}>{c.id}</a>

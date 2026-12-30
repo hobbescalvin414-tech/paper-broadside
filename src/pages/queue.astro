@@ -9,9 +9,9 @@ import { tasks, cases, base, repo } from "../lib";
     调查任务
   </h1>
   <p>
-    先在 <a href={repo + "/issues"}>Issues</a>{" "}
-    搜索编号，已有认领请加入讨论。认领后通过 PR
-    提交材料，维护者合并解决记录后移出队列。
+    先查看 GitHub
+    上的认领记录。有人跟进时可加入讨论。首次认领请填写计划和预计完成时间，发布后再开始调查。完成后通过
+    GitHub 合并请求（PR）提交材料。
     <a href={base + "tasks.json"}>下载任务 ↓</a>
   </p>
   <input
@@ -34,8 +34,18 @@ import { tasks, cases, base, repo } from "../lib";
         </h3>
         <p>{t.task}</p>
         <div class="taskActions">
-          <a href={t.url}>查看材料</a>
-          <a href={t.claim}>认领任务 ↗</a>
+          <a href={t.url.split("#")[0] + "#record"}>查看材料</a>
+          <a
+            href={
+              repo + "/issues?q=" + encodeURIComponent("is:issue " + t.caseId)
+            }
+          >
+            查认领记录 ↗
+          </a>
+          <a href={t.claim}>填写认领计划 ↗</a>
+          <a href={base + "contribute/?case=" + t.caseId + "&type=支持"}>
+            提交调查结果
+          </a>
         </div>
       </article>
     ))}

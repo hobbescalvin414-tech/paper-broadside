@@ -2,7 +2,17 @@
 import Experiment from "./Experiment.jsx";
 import cards from "../data/genui.json";
 const { c } = Astro.props;
-const { headline, summary, limit, sources, demo: kind } = c.explanation;
+const {
+  headline,
+  summary,
+  task,
+  observation,
+  impact,
+  context,
+  limit,
+  sources,
+  demo: kind,
+} = c.explanation;
 const demo = cards[kind];
 ---
 
@@ -11,17 +21,61 @@ const demo = cards[kind];
   <div class="detailsLine">
     <time datetime={c.updated}>{c.updated} 更新</time>
     <a href={c.paperUrl ?? "https://doi.org/" + c.doi}>论文原文 ↗</a>
-    <a href="#record">核查记录</a>
+
     {c.evidence
       .filter((e) => e.position === "反证" || e.response)
       .map((e) => (
         <a href={"#" + e.id}>{e.response ? "作者回应" : "查看反证"}</a>
       ))}
   </div>
-  <p>{summary}</p>
+  <div class="brief">
+    {task && (
+      <p>
+        <strong>研究任务</strong>
+        {task}
+      </p>
+    )}
+    {(observation ?? summary) && (
+      <p>
+        <strong>
+          {c.scope === "泛 AI"
+            ? impact
+              ? "核查观察"
+              : "核查摘要"
+            : "公告内容"}
+        </strong>
+        {observation ?? summary}
+      </p>
+    )}
+    {impact && (
+      <p>
+        <strong>可能影响</strong>
+        {impact}
+      </p>
+    )}
+    {context && (
+      <p class="hint">
+        <strong>解读提示</strong>
+        {context}
+      </p>
+    )}
+  </div>
   <aside>
     <strong>{c.status === "撤稿" ? "公告范围" : "证据范围"}</strong> {limit}
   </aside>
+  {c.open.length > 0 && (
+    <p class="pending">
+      <strong>待证实</strong> {c.open[0].text}{" "}
+      <a href="#questions">跟进调查 ↓</a>
+    </p>
+  )}
+  <div class="detailsLine">
+    {Astro.props.hasCard && <a href="#check">逐步复核</a>}
+    <a href="#record">原文与评估</a>
+    <a href="#sources">证据与复核方法</a>
+    <a href="#responses">作者回应</a>
+    <a href="#progress">进展</a>
+  </div>
   {demo && (
     <>
       <h2>动手复核</h2>
@@ -68,6 +122,20 @@ const demo = cards[kind];
     color: var(--sea);
     font-size: 14px;
     padding: 7px 12px;
+  }
+  .hint {
+    font-size: 16px;
+    color: var(--muted);
+  }
+  .brief strong,
+  .pending strong {
+    color: var(--sea);
+    margin-right: 12px;
+    font-size: 15px;
+  }
+  .pending {
+    font-size: 16px;
+    margin-bottom: 20px;
   }
   aside strong {
     display: block;

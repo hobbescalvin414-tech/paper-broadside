@@ -31,6 +31,12 @@ import { cases, base } from "../../lib";
       筛选
     </button>
     <button type="reset">重置</button>
+    <select name="sort" aria-label="时间排序">
+      <option value="">最近更新</option>
+      <option value="created">最近登记</option>
+      <option value="published">论文最新发表</option>
+      <option value="oldest">最早登记</option>
+    </select>
     <div id="options" hidden>
       {[
         "问题类型",
@@ -92,17 +98,41 @@ import { cases, base } from "../../lib";
     <p>可以尝试其他关键词，或提交你找到的材料。</p>
     <a href={base + "contribute/"}>提交主张 →</a>
   </section>
-  {cases.map((c) => (
-    <Row c={c} />
-  ))}
+  <div id="records">
+    {cases.map((c) => (
+      <Row c={c} />
+    ))}
+  </div>
 </Layout>
+<style>
+  .filters {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+  }
+  @media (max-width: 620px) {
+    .filters {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+    .filters input {
+      grid-column: 1/-1;
+    }
+    .filters select[name="sort"] {
+      grid-row: 2;
+      grid-column: 1;
+    }
+  }
+</style>
 <script>
   import { normalizeQuery } from "../../search.mjs";
   const form = document.querySelector("form")!;
   const query = form.querySelector("input")!;
   const params = new URLSearchParams(location.search);
   query.value = params.get("q") || "";
-  const filters = [...form.querySelectorAll("select")];
+  const order = form.querySelector<HTMLSelectElement>("[name=sort]")!;
+  order.value = params.get("sort") || "";
+  if (order.selectedIndex < 0) order.value = "";
+  const filters = [
+    ...form.querySelectorAll<HTMLSelectElement>("#options select"),
+  ];
   filters.forEach((f) => (f.value = params.get(f.name) || ""));
   const toggle = document.querySelector<HTMLButtonElement>("#toggleFilters")!;
   const options = document.querySelector<HTMLElement>("#options")!;
@@ -116,7 +146,29 @@ import { cases, base } from "../../lib";
     document.querySelectorAll<HTMLElement>(".result"),
     (row) => ({ row, values: JSON.parse(row.dataset.fields!) }),
   );
+  let sortedBy: string | undefined;
   function run() {
+    if (sortedBy !== order.value) {
+      sortedBy = order.value;
+      const field =
+        order.value === "oldest" ? "created" : order.value || "updated";
+      const direction = order.value === "oldest" ? 1 : -1;
+      const list = document.querySelector("#records")!;
+      for (const { row } of [...rows].sort(
+        (a, b) =>
+          direction *
+          (a.row.dataset[field]!.localeCompare(b.row.dataset[field]!) ||
+            a.row.dataset.id!.localeCompare(b.row.dataset.id!)),
+      )) {
+        row.querySelector("time")!.textContent =
+          ({ created: "登记", published: "发表", updated: "更新" }[field] ||
+            "") +
+          " " +
+          row.dataset[field];
+        row.querySelector("time")!.dateTime = row.dataset[field]!;
+        list.append(row);
+      }
+    }
     const selected = filters.filter((f) => f.value).length;
     toggle.textContent = selected ? "已筛选 " + selected : "筛选";
 

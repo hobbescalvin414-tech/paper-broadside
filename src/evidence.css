@@ -53,3 +53,16 @@
   font-size: 14px;
   margin-top: 6px;
 }
+
+.primary .cardLead {
+  display: none;
+}
+main.report .proofCard {
+  padding: 12px 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+.cardLead p {
+  white-space: pre-line;
+}
