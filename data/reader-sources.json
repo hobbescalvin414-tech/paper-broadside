@@ -3,5 +3,8 @@
   "EVID-000117": "submissions/diffusion-policy-046858/README.md",
   "EVID-000118": "submissions/diffusion-policy-checkpoint-selection/README.md",
   "EVID-000119": "submissions/robotwin-shake-bottle/README.md",
-  "EVID-000120": "submissions/mbpp-train-test-overlap/README.md"
+  "EVID-000120": "submissions/mbpp-train-test-overlap/README.md",
+  "EVID-000121": "submissions/tempcompass-order/README.md",
+  "EVID-000122": "submissions/tempcompass-caption/README.md",
+  "EVID-000123": "submissions/travelplanner-human/README.md"
 }
